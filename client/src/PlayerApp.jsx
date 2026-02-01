@@ -44,7 +44,7 @@ export default function PlayerApp() {
         });
 
         socket.on('game:finished', () => {
-            setMsg("Game Over! Check the big screen.");
+            setMsg("Game Over! Eyes on the Host.");
             setView('WAITING');
         });
 
@@ -59,11 +59,11 @@ export default function PlayerApp() {
     const submitAnswer = (idx) => {
         socket.emit('player:answer', { answerIndex: idx });
         setView('WAITING');
-        setMsg("Answer Submitted!");
+        setMsg("Submitted...");
     };
 
     return (
-        <div className="min-h-screen bg-quiz-bg text-white font-sans overflow-hidden">
+        <div className="min-h-screen text-slate-800 font-sans overflow-hidden">
             <AnimatePresence mode="wait">
                 {view === 'JOIN' && (
                     <JoinView
@@ -93,25 +93,32 @@ function JoinView({ pin, setPin, name, setName, avatar, setAvatar, onJoin }) {
     return (
         <motion.div
             initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -50, opacity: 0 }}
-            className="flex flex-col items-center justify-center min-h-screen p-6 gap-4"
+            className="flex flex-col items-center justify-center min-h-screen p-6 gap-6"
         >
-            <h1 className="text-4xl font-black mb-4 text-center">QuizWiz</h1>
+            <h1 className="text-6xl font-black mb-4 text-center text-slate-800 tracking-wider italic">QuizWiz</h1>
 
-            <div className="bg-white/10 p-6 rounded-2xl w-full max-w-sm backdrop-blur-md flex flex-col gap-4">
-                <input
-                    type="tel" placeholder="Game PIN" value={pin} onChange={e => setPin(e.target.value)}
-                    className="w-full p-4 rounded-xl text-black text-center text-xl font-bold bg-white"
-                />
-                <input
-                    type="text" placeholder="Nickname" value={name} onChange={e => setName(e.target.value)}
-                    className="w-full p-4 rounded-xl text-black text-center text-xl font-bold bg-white"
-                />
+            <div className="glass p-8 rounded-3xl w-full max-w-sm flex flex-col gap-5 shadow-xl bg-white/40">
+                <div>
+                    <label className="text-xs uppercase font-bold tracking-wider opacity-60 ml-2 text-slate-700">Game PIN</label>
+                    <input
+                        type="tel" placeholder="000000" value={pin} onChange={e => setPin(e.target.value)}
+                        className="w-full p-4 rounded-xl bg-white border-2 border-white/50 text-slate-800 text-center text-2xl font-mono focus:outline-none focus:border-pastel-3 transition-all placeholder-slate-300 shadow-inner"
+                    />
+                </div>
 
-                <div className="flex flex-col items-center">
-                    <p className="mb-2 font-bold opacity-80">Choose Avatar</p>
+                <div>
+                    <label className="text-xs uppercase font-bold tracking-wider opacity-60 ml-2 text-slate-700">Nickname</label>
+                    <input
+                        type="text" placeholder="Your Name" value={name} onChange={e => setName(e.target.value)}
+                        className="w-full p-4 rounded-xl bg-white border-2 border-white/50 text-slate-800 text-center text-xl font-bold focus:outline-none focus:border-pastel-3 transition-all placeholder-slate-300 shadow-inner"
+                    />
+                </div>
+
+                <div className="flex flex-col items-center mt-2">
+                    <p className="mb-3 font-bold opacity-60 text-sm uppercase tracking-widest text-slate-700">Avatar</p>
                     <button
                         onClick={() => setShowAvatars(!showAvatars)}
-                        className="text-6xl bg-white/20 p-4 rounded-full hover:bg-white/40 transition-colors"
+                        className="text-6xl bg-white p-6 rounded-full border-4 border-white hover:border-pastel-2 transition-colors active:scale-95 shadow-lg"
                     >
                         {avatar}
                     </button>
@@ -120,12 +127,12 @@ function JoinView({ pin, setPin, name, setName, avatar, setAvatar, onJoin }) {
                         {showAvatars && (
                             <motion.div
                                 initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-                                className="grid grid-cols-4 gap-2 mt-4 overflow-hidden"
+                                className="grid grid-cols-4 gap-2 mt-6 p-4 bg-white/80 rounded-xl w-full border-2 border-white"
                             >
                                 {AVATARS.map(a => (
                                     <button
                                         key={a} onClick={() => { setAvatar(a); setShowAvatars(false); }}
-                                        className="text-3xl p-2 hover:bg-white/20 rounded-lg"
+                                        className="text-3xl p-2 hover:bg-black/5 rounded-lg transition-colors"
                                     >
                                         {a}
                                     </button>
@@ -135,13 +142,14 @@ function JoinView({ pin, setPin, name, setName, avatar, setAvatar, onJoin }) {
                     </AnimatePresence>
                 </div>
 
-                <button onClick={onJoin} className="bg-black text-white w-full p-4 rounded-xl font-bold text-xl mt-4 shadow-lg active:scale-95 transition-transform">
-                    Enter Game
+                <button onClick={onJoin} className="bg-slate-800 text-white w-full py-4 rounded-xl font-black text-xl mt-4 shadow-xl active:scale-95 transition-transform hover:bg-slate-900">
+                    JOIN GAME
                 </button>
+
+                <a href="/host" className="block w-full mt-4 bg-white/50 text-slate-600 py-3 rounded-xl font-bold text-lg text-center shadow-sm hover:bg-white hover:text-slate-800 transition-colors uppercase tracking-widest border border-white">
+                    Host a Game
+                </a>
             </div>
-            <a href="/host" className="text-white/50 text-sm mt-8 hover:text-white underline">
-                Host a Game
-            </a>
         </motion.div>
     );
 }
@@ -150,36 +158,36 @@ function WaitingView({ msg, nickname, avatar, score }) {
     return (
         <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="flex flex-col items-center justify-center min-h-screen p-8 text-center bg-purple-900"
+            className="flex flex-col items-center justify-center min-h-screen p-8 text-center"
         >
-            <p className="text-2xl font-bold mb-8 animate-pulse">{msg || "You're in!"}</p>
+            <p className="text-2xl font-bold mb-12 animate-pulse text-slate-800 tracking-widest uppercase">{msg || "YOU'RE IN!"}</p>
 
-            <div className="bg-white/10 p-8 rounded-full mb-4 ring-4 ring-white/20">
-                <span className="text-8xl">{avatar}</span>
+            <div className="bg-white p-12 rounded-full mb-6 ring-8 ring-white/50 shadow-xl">
+                <span className="text-8xl filter drop-shadow-sm">{avatar}</span>
             </div>
-            <p className="text-3xl font-black">{nickname}</p>
+            <p className="text-5xl font-black text-slate-800 drop-shadow-sm">{nickname}</p>
 
-            <div className="mt-12 bg-black/30 px-6 py-2 rounded-lg">
-                <p className="text-sm opacity-70 uppercase font-bold">Current Score</p>
-                <p className="text-2xl font-mono">{score}</p>
+            <div className="mt-16 bg-white/50 px-10 py-5 rounded-2xl border-2 border-white shadow-sm">
+                <p className="text-xs opacity-60 uppercase font-bold tracking-[0.2em] mb-1 text-slate-600">SCORE</p>
+                <p className="text-5xl font-mono text-slate-800 font-bold">{score}</p>
             </div>
         </motion.div>
     );
 }
 
 function GamepadView({ onSubmit }) {
-    const colors = ['bg-quiz-red', 'bg-quiz-blue', 'bg-quiz-yellow', 'bg-quiz-green'];
+    const colors = ['bg-pastel-1', 'bg-pastel-2', 'bg-pastel-3', 'bg-pastel-4'];
     const shapes = ['▲', '◆', '●', '■'];
 
     return (
-        <div className="grid grid-cols-2 grid-rows-2 h-screen w-full">
+        <div className="grid grid-cols-2 grid-rows-2 h-screen w-full gap-4 p-4">
             {colors.map((c, i) => (
                 <button
                     key={i}
                     onClick={() => onSubmit(i)}
-                    className={`${c} flex items-center justify-center active:scale-95 transition-transform`}
+                    className={`${c} rounded-3xl flex items-center justify-center active:scale-95 transition-all shadow-lg border-4 border-white group`}
                 >
-                    <span className="text-7xl text-white drop-shadow-md">{shapes[i]}</span>
+                    <span className="text-8xl text-slate-800/20 group-hover:text-slate-800/40 transition-colors">{shapes[i]}</span>
                 </button>
             ))}
         </div>
@@ -190,17 +198,22 @@ function ResultView({ correct, points, score }) {
     return (
         <motion.div
             initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }}
-            className={`min-h-screen flex flex-col items-center justify-center ${correct ? 'bg-green-600' : 'bg-red-600'}`}
+            className={`min-h-screen flex flex-col items-center justify-center relative overflow-hidden`}
         >
-            <div className="bg-white rounded-full p-8 mb-8 shadow-xl">
-                <span className="text-8xl">{correct ? "😃" : "😢"}</span>
-            </div>
-            <h1 className="text-5xl font-black mb-4 drop-shadow-md">{correct ? "Correct!" : "Incorrect"}</h1>
-            {correct && <p className="text-4xl font-bold mb-8">+{points}</p>}
+            <div className={`absolute inset-0 ${correct ? 'bg-pastel-2' : 'bg-pastel-4'}`} />
 
-            <div className="mt-8 bg-black/20 px-10 py-6 rounded-xl backdrop-blur-sm">
-                <p className="opacity-75 text-sm uppercase font-bold text-center">Total Score</p>
-                <p className="text-5xl font-mono text-center">{score}</p>
+            <div className="z-10 flex flex-col items-center">
+                <div className="bg-white rounded-full p-8 mb-8 shadow-2xl transform scale-125 border-4 border-white">
+                    <span className="text-8xl">{correct ? "🎉" : "😅"}</span>
+                </div>
+                <h1 className="text-6xl font-black mb-4 tracking-wider italic text-slate-800">{correct ? "YAY!" : "OOPS"}</h1>
+                {correct && <p className="text-6xl font-bold mb-12 text-slate-700">+{points}</p>}
+                {!correct && <p className="text-2xl font-bold mb-12 text-slate-700/80">Next one is yours!</p>}
+
+                <div className="bg-white/40 px-12 py-6 rounded-2xl backdrop-blur-xl border border-white shadow-xl">
+                    <p className="opacity-60 text-xs uppercase font-bold text-center tracking-[0.2em] mb-2 text-slate-800">Total Score</p>
+                    <p className="text-6xl font-mono text-center font-bold text-slate-800">{score}</p>
+                </div>
             </div>
         </motion.div>
     );

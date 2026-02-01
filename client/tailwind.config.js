@@ -7,14 +7,27 @@ export default {
     theme: {
         extend: {
             colors: {
-                'quiz-bg': '#46178f', // Kahoot-like purple
-                'quiz-red': '#ff3355',
-                'quiz-blue': '#2d9da6', // actually usually blue
-                'quiz-yellow': '#ffa602',
-                'quiz-green': '#26890c',
+                'quiz-bg': '#B5C7EB',
+                // User provided palette
+                'pastel-1': '#B5C7EB', // Periwinkle
+                'pastel-2': '#9EF0FF', // Cyan
+                'pastel-3': '#A4A5F5', // Lavender
+                'pastel-4': '#8E70CF', // Purple
+
+                'quiz-primary': '#8E70CF',
+                'quiz-secondary': '#A4A5F5',
             },
             fontFamily: {
-                sans: ['Poppins', 'Montserrat', 'sans-serif'],
+                sans: ['Outfit', 'sans-serif'],
+            },
+            animation: {
+                'float': 'float 6s ease-in-out infinite',
+            },
+            keyframes: {
+                float: {
+                    '0%, 100%': { transform: 'translateY(0)' },
+                    '50%': { transform: 'translateY(-20px)' },
+                }
             }
         },
     },
